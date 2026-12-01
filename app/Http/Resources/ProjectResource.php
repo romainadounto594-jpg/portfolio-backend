@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\FileUploadService;
 use App\Services\YouTubeService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -10,7 +11,7 @@ class ProjectResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $customThumbnailUrl = $this->thumbnail ? asset('storage/' . $this->thumbnail) : null;
+        $customThumbnailUrl = FileUploadService::url($this->thumbnail);
 
         return [
             'id' => $this->id,

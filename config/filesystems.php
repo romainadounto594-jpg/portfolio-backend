@@ -4,6 +4,8 @@ $publicStoragePath = env('PUBLIC_STORAGE_PATH', storage_path('app/public'));
 
 return [
 
+    'public_driver' => env('PUBLIC_FILESYSTEM_DRIVER', 'local'),
+
     /*
     |--------------------------------------------------------------------------
     | Default Filesystem Disk

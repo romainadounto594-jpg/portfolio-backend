@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\FileUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -12,8 +13,8 @@ class SiteSettingResource extends JsonResource
         return [
             'id' => $this->id,
             'portfolio_name' => $this->portfolio_name,
-            'logo_url' => $this->logo ? asset('storage/' . $this->logo) : null,
-            'favicon_url' => $this->favicon ? asset('storage/' . $this->favicon) : null,
+            'logo_url' => FileUploadService::url($this->logo),
+            'favicon_url' => FileUploadService::url($this->favicon),
             'email' => $this->email,
             'whatsapp' => $this->whatsapp,
             'social_links' => $this->social_links ?? [],

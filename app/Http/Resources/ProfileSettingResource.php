@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\FileUploadService;
 use App\Services\YouTubeService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -11,13 +12,13 @@ class ProfileSettingResource extends JsonResource
     public function toArray(Request $request): array
     {
         $showreelVideoId = $this->showreel_youtube_video_id;
-        $showreelCustomThumb = $this->showreel_thumbnail ? asset('storage/' . $this->showreel_thumbnail) : null;
+        $showreelCustomThumb = FileUploadService::url($this->showreel_thumbnail);
 
         return [
             'id' => $this->id,
             'editor_name' => $this->editor_name,
             'tagline' => $this->tagline,
-            'photo_url' => $this->photo ? asset('storage/' . $this->photo) : null,
+            'photo_url' => FileUploadService::url($this->photo),
             'bio' => $this->bio,
             'background' => $this->background,
             'experience' => $this->experience,

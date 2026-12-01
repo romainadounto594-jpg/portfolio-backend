@@ -1,26 +1,16 @@
 # Roseusse Portfolio API
 
-Laravel API for the portfolio. Production runs on Render with PostgreSQL and a persistent disk for uploaded images.
+Laravel API for the portfolio. The free deployment uses Render's Free web service with Supabase Free for PostgreSQL and public image storage.
 
-## Local development
+## Deploy for free
 
-```bash
-composer install
-php artisan serve
-```
+1. Create a Supabase Free project. Use its PostgreSQL **Session Pooler** connection string (IPv4-compatible) for `DB_URL`.
+2. In Supabase Storage, create a public bucket named `portfolio-media`. Note the project URL and service-role key; the backend uses them only for server-side Storage REST requests.
+3. Import this repository into Render as a Blueprint. Select the Free plan and set the `APP_KEY`, `DB_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `CORS_ALLOWED_ORIGINS` values when prompted. Generate `APP_KEY` locally with `php artisan key:generate --show`; never commit or share the service-role key.
+4. Deploy. The container runs Laravel migrations at startup. No Render database or persistent disk is provisioned.
+5. In Vercel, set `VITE_API_URL` to the Render API URL followed by `/api`, then redeploy.
 
-## Deploy to Render
-
-The `render.yaml` Blueprint provisions the API, PostgreSQL, and a 1 GB persistent upload disk. The API uses the Dockerfile and serves Laravel's `public` directory. The Render plan for the API must support persistent disks.
-
-When creating the Blueprint:
-
-1. Set `APP_KEY` to the output of `php artisan key:generate --show` (run locally; do not commit it).
-2. Set `CORS_ALLOWED_ORIGINS` to the exact Vercel production origin, without a trailing slash.
-3. Keep `DB_URL` linked to the Blueprint's PostgreSQL database.
-4. Deploy. The pre-deploy step runs Laravel migrations; it does not seed or overwrite portfolio content.
-
-The API health check is `/up`. Uploaded files use `/var/data`, mounted as the Render persistent disk.
+The Render free API sleeps after 15 minutes without traffic and its local filesystem is ephemeral. Supabase Free currently includes 500 MB of database and 1 GB of file storage; inactive projects can pause after a week. These free-tier limits mean cold starts and quotas apply. Uploaded images go to the public Supabase bucket, not Render's temporary filesystem.
 
 ## Copy existing local data
 
@@ -29,15 +19,9 @@ The copy command reads only the configured MySQL database named `video_portfolio
 After the Render API has deployed and run its migrations, run this from the backend directory on the computer that can access the local MySQL database:
 
 ```powershell
-php -d extension=php_pdo_pgsql.dll artisan portfolio:migrate-data-to-render
+php -d extension=php_pdo_pgsql.dll artisan portfolio:migrate-data-to-supabase
 ```
 
-At the hidden prompt, enter the external PostgreSQL URL from the Render database dashboard. Do not put that URL in Git or share it in chat. The command keeps it in memory only and reports row counts, not records. It never writes to the local source database.
+At the hidden prompt, enter the Supabase Session Pooler URL. Do not put that URL in Git or share it in chat. The command keeps it in memory only and reports row counts, not records. It never writes to the local source database.
 
-## Move uploaded images
-
-Uploads are intentionally excluded from Git. After the data copy, sign in to the admin, open the profile editor, and upload the existing `storage/app/public/profile/roseusse-profile.jpg` from the local project. Future uploads will be stored on the persistent Render disk.
-
-## Configure Vercel
-
-Set `VITE_API_URL` in the frontend's Vercel project to the deployed API URL followed by `/api`, then redeploy the frontend. Add that Vercel origin to `CORS_ALLOWED_ORIGINS` in Render if the domain changes.
+After the data copy, sign in to the admin, open the profile editor, and upload the existing `storage/app/public/profile/roseusse-profile.jpg` from the local project. Future uploads will use Supabase Storage.

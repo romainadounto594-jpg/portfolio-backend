@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\FileUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -12,7 +13,7 @@ class TestimonialResource extends JsonResource
         return [
             'id' => $this->id,
             'client_name' => $this->client_name,
-            'client_photo_url' => $this->client_photo ? asset('storage/' . $this->client_photo) : null,
+            'client_photo_url' => FileUploadService::url($this->client_photo),
             'comment' => $this->comment,
             'service_type' => $this->service_type,
             'published' => (bool) $this->published,

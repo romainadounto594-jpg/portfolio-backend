@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
-class MigratePortfolioDataToRender extends Command
+class MigratePortfolioDataToSupabase extends Command
 {
     private const DATA_TABLES = [
         'users',
@@ -18,9 +18,9 @@ class MigratePortfolioDataToRender extends Command
         'skills',
     ];
 
-    protected $signature = 'portfolio:migrate-data-to-render';
+    protected $signature = 'portfolio:migrate-data-to-supabase';
 
-    protected $description = 'Copier les données du portfolio local vers PostgreSQL Render';
+    protected $description = 'Copier les données du portfolio local vers PostgreSQL Supabase';
 
     public function handle(): int
     {
@@ -54,10 +54,10 @@ class MigratePortfolioDataToRender extends Command
             }
         }
 
-        $databaseUrl = $this->secret('URL PostgreSQL externe Render (entrée masquée)');
+        $databaseUrl = $this->secret('URL PostgreSQL Supabase (entrée masquée)');
 
         if (!$databaseUrl) {
-            $this->error('Une URL PostgreSQL Render est nécessaire.');
+            $this->error('Une URL PostgreSQL Supabase est nécessaire.');
 
             return self::FAILURE;
         }
